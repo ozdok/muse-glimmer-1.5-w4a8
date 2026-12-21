@@ -1,6 +1,10 @@
 # Copyright (c) Meta Platforms, Inc. and affiliates.
+# All rights reserved.
+#
+# This source code is licensed under the BSD-style license found in the
+# LICENSE file in the root directory of the upstream pytorch/executorch tree
+# (reproduced verbatim in THIRD_PARTY_NOTICES.md).
 # SPDX-License-Identifier: BSD-3-Clause
-# See THIRD_PARTY_NOTICES.md for the full ExecuTorch BSD license text.
 #
 # Ported from Meta's pytorch/executorch (BSD-3-Clause):
 #   backends/cuda/triton/kernels/q4_zpf16_a8_quantized_gemm.py

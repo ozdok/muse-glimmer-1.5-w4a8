@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Derived from lulakien/muse-glimmer-1.5-30b-rtx3090 (commit e3e26fd8eae6a920f77ea10eb5de5157c9ed8edf).
+# Modified: instrumented as an offline TP2 partial-sum outlier and wire-compression probe hook.
 """[pov] Prefill all-reduce overlap for Muse Glimmer on TP2 without P2P (patches/pov, MUSE_PREFILL_OVERLAP=1).
 
 Installed by muse_pov_hook (muse_pov.pth) when vLLM imports vllm.model_executor.models.muse_glimmer: install()

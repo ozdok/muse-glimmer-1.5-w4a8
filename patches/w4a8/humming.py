@@ -1,5 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: Copyright contributors to the vLLM project
+# Derived from vLLM's humming quantization layer and lulakien/muse-glimmer-1.5-30b-rtx3090
+# (commit e3e26fd8eae6a920f77ea10eb5de5157c9ed8edf, Apache-2.0).
+# Modified: clones raw source_tensors before in-place humming transform, adds shape assertions,
+# precomputes contiguous FP32 correction matrix (v8), and adds MUSE_W4A8_BACKEND=et/v8 support.
 from collections.abc import Callable
 from math import gcd
 from typing import TYPE_CHECKING, Any

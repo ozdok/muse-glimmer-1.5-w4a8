@@ -39,6 +39,8 @@ Source: <https://github.com/pytorch/executorch>
 Changes in this repository:
 - `patches/pov/cear.py`: allows `torch.uint8` packed buffers on `start()` / `finish_parts()` for INT8 wire compression.
 - `patches/pov/muse_pov.py`: adds fused W4A8 `gate_up + SwiGLU` dispatch for the `et` backend and `INT8 gs=16/32/64` all-reduce wire compression (`MUSE_CE_AR_INT8`, `MUSE_CE_AR_INT8_GS`).
+- `scripts/muse_pov_probe.py`: probe copy of `patches/pov/muse_pov.py` instrumented for TP2 partial-sum outlier/wire-compression measurement.
+- `scripts/muse_pov_uniq.py`: probe copy of `patches/pov/muse_pov.py` instrumented to run `scripts/uniq_helper.py` compressibility checks.
 
 ## 3. `vllm-project/vllm` (Apache-2.0)
 
@@ -49,3 +51,14 @@ Changes in this repository:
 - Clones raw `source_tensors` before in-place humming transformation and adds shape assertions.
 - Adds `MUSE_W4A8_BACKEND=v8|et`, `MUSE_W4A8_FUSED_GATE_UP`, and `MUSE_W4A8_PRECOMP_CORR`.
 - Precomputes contiguous FP32 correction matrix `self.corr` in `v8` mode to bypass slow `correct_tf_()`.
+
+## 4. `meta-models/muse-inference` (Apache-2.0, referenced only)
+
+No source files from `meta-models/muse-inference` are copied into this repository. It is referenced in `README.md` alongside `pytorch/executorch` (commit `3e25016`, PR #26958) when comparing Triton vs. Helion/CuTe kernels and single-GPU vs. TP2 support.
+- Repository: <https://github.com/meta-models/muse-inference>
+- License: Apache License 2.0
+
+## Upstream `NOTICE` files
+
+Checked against `vllm-project/vllm`, `lulakien/muse-glimmer-1.5-30b-rtx3090`, `pytorch/executorch`, and `meta-models/muse-inference`: none contains a root `NOTICE` file.
+
