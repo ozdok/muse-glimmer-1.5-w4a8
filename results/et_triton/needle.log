@@ -1,0 +1,5 @@
+target=16000 built=16019 err=0.12% limit=262144
+  rep 1: recall=3/3 prompt=16170 ttft=7.899634225992486 total=8.398037304985337 hits=0
+target=64000 built=64208 err=0.33% limit=262144
+  rep 1: recall=3/3 prompt=64359 ttft=24.197617343976162 total=24.74544787296327 hits=0
+wrote ./results/et_triton/needle.json

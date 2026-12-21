@@ -1,0 +1,5 @@
+target=16000 built=16076 err=0.47% limit=262144
+  rep 1: recall=3/3 prompt=16227 ttft=5.6455759319942445 total=6.067906300013419 hits=0
+target=64000 built=64089 err=0.14% limit=262144
+  rep 1: recall=3/3 prompt=64240 ttft=24.1001257969765 total=24.609680385969114 hits=0
+wrote ./results/v8_fixed/needle.json

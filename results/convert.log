@@ -1,0 +1,15 @@
+=== [1/4] convert_humming target ===
+wrote model-00001.safetensors (5.38 GB, 2 tensors)
+wrote model-00002.safetensors (4.06 GB, 385 tensors)
+wrote model-00003.safetensors (4.06 GB, 387 tensors)
+wrote model-00004.safetensors (4.06 GB, 387 tensors)
+wrote model-00005.safetensors (0.80 GB, 298 tensors)
+done 1459 tensors
+=== [2/4] make_lmhead4 --embed ===
+ok /m/muse-glimmer-1.5-30b-w4a16-lmh4-emb4
+=== [3/4] convert_humming dflash2 assistant ===
+wrote model-00001.safetensors (1.75 GB, 153 tensors)
+done 153 tensors
+=== [4/4] verify_conversion ===
+checked, mismatches: 0 | offset range -14.65625 -0.44580078125 | frac of groups with -off in [0,15]: 1.0
+CONVERT_EXIT:0

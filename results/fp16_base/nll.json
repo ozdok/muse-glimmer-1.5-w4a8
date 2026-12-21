@@ -1,0 +1,108 @@
+{
+  "texts": {
+    "prose": {
+      "tokens": 168,
+      "nll": 1.3843584656374441,
+      "ppl": 3.992263908618433
+    },
+    "code": {
+      "tokens": 179,
+      "nll": 0.23641327075027405,
+      "ppl": 1.2666976911155898
+    },
+    "math": {
+      "tokens": 192,
+      "nll": 0.5583305026802728,
+      "ppl": 1.7477521956478228
+    },
+    "news": {
+      "tokens": 92,
+      "nll": 1.6015282691224337,
+      "ppl": 4.960607778026834
+    },
+    "json": {
+      "tokens": 141,
+      "nll": 0.9605778521311465,
+      "ppl": 2.613206083920008
+    },
+    "spanish": {
+      "tokens": 68,
+      "nll": 1.843726881152821,
+      "ppl": 6.320048493508471
+    }
+  },
+  "tokens": 840,
+  "mean_nll": 0.9407680476597017,
+  "ppl": 2.5619483613227896,
+  "reference_published_mean_nll": 0.979,
+  "meta": {
+    "timestamp": "2026-12-19T23:24:10Z",
+    "base": "http://127.0.0.1:8030",
+    "model": "muse-glimmer-1.5-30b",
+    "python": "3.12.3",
+    "gpus": [
+      {
+        "index": 0,
+        "name": "NVIDIA GeForce RTX 3090",
+        "power_limit": 370.0,
+        "power_draw": 239.46,
+        "clocks_sm": 1935,
+        "clocks_mem": 9501,
+        "memory_total": 24576,
+        "memory_used": 22198,
+        "temperature_gpu": 67,
+        "utilization_gpu": 93
+      },
+      {
+        "index": 1,
+        "name": "NVIDIA GeForce RTX 3090 Ti",
+        "power_limit": 450.0,
+        "power_draw": 226.71,
+        "clocks_sm": 2070,
+        "clocks_mem": 10251,
+        "memory_total": 24564,
+        "memory_used": 22216,
+        "temperature_gpu": 65,
+        "utilization_gpu": 71
+      }
+    ],
+    "host_memory": {
+      "total_mib": 64217,
+      "available_mib": 50111,
+      "used_mib": 14105
+    },
+    "server_models": {
+      "object": "list",
+      "data": [
+        {
+          "id": "muse-glimmer-1.5-30b",
+          "object": "model",
+          "created": 1797722650,
+          "owned_by": "vllm",
+          "root": "/models/model",
+          "parent": null,
+          "max_model_len": 262144,
+          "permission": [
+            {
+              "id": "modelperm-92fc37b9f6a631b2",
+              "object": "model_permission",
+              "created": 1797722650,
+              "allow_create_engine": false,
+              "allow_sampling": true,
+              "allow_logprobs": true,
+              "allow_search_indices": false,
+              "allow_view": true,
+              "allow_fine_tuning": false,
+              "organization": "*",
+              "group": null,
+              "is_blocking": false
+            }
+          ]
+        }
+      ]
+    },
+    "args": {
+      "out": "./results/fp16_base/nll.json"
+    }
+  }
+}

@@ -1,0 +1,148 @@
+# Muse Glimmer 1.5 30B (Meta QAD INT4 weights, fixed W4A8 prefill + W4A16/FP16 decode)
+# Base recipe: https://github.com/lulakien/muse-glimmer-1.5-30b-rtx3090
+#   Pinned commit: e3e26fd8eae6a920f77ea10eb5de5157c9ed8edf (general profile, TP2, DFlash-2 k=7)
+#   Set BASE_REPO_DIR to your local clone (defaults to ../muse-glimmer-1.5-30b-rtx3090).
+# Local fixes/ports in ./ (upstream clone stays untouched):
+#   - patches/w4a8/humming.py: fixes catastrophic correct_tf_() bug (precomputed corr matrix in v8 mode)
+#     and adds MUSE_W4A8_BACKEND=et using ported Meta ExecuTorch Triton q4_zpf16_a8 kernels.
+#   - et_triton_w4a8.py: standalone port of Meta ExecuTorch Triton q4_zpf16_a8_{prefill_gemm,gated_gemm}
+#     + exact int8_act_quant (BSD-3-Clause).
+#   - patches/pov/muse_pov.py: calls fused W4A8 gate_up+SwiGLU when MUSE_W4A8_BACKEND=et & MUSE_W4A8_FUSED_GATE_UP=1.
+#
+# Switching W4A8 modes:
+#   - MUSE_W4A8_BACKEND=v8  (default): zero extra weight copy (~200 MB/GPU for precomputed corr matrix, 1.46M KV pool
+#                                      for 262K-1M context), 1.25-1.31x faster compute vs fp16 (was 0.60x with correct_tf_()).
+#                                      Recommended on inference_machine TP2 (GPU 0 is Gen4 x4 PCIe-bound so v8 matches et wall-clock).
+#   - MUSE_W4A8_BACKEND=et             ported ExecuTorch Triton + fused gate_up+SwiGLU (1.35-1.51x+ faster compute vs fp16,
+#                                      rel err 2.07e-4 vs 3.65e-4 on v8). Uses ~5.9 GiB/GPU extra (638K KV pool).
+#                                      Best on Gen4 x8/x8 or NVLink TP2.
+#   - MUSE_W4A8_PREFILL=0              pure W4A16/FP16 baseline for A/B testing.
+#   - MUSE_CE_AR_INT8=1     (default): INT8 gs=16 (+fp16 scale) wire compression on TP2 prefill all-reduces
+#                                      (0.5625x bytes, 90.7->51.0 GB at 64K; 1.53-1.68x faster TTFT on Gen4 x4).
+#                                      Set MUSE_CE_AR_INT8=0 for bit-exact FP16 all-reduces.
+#   - MUSE_CE_AR_INT8_GS=16 (default): group size for wire compression (16, 32, or 64).
+#   - MUSE_W4A8_ROWPAR_SCALE=global    exact Meta global per-token scale on o_proj/down_proj (default: shard, finer).
+#
+# Usage:
+#   BASE_REPO_DIR=../muse-glimmer-1.5-30b-rtx3090 docker compose up -d
+#   docker logs -f muse-glimmer-w4a8
+#   docker compose down
+
+services:
+  muse-glimmer-w4a8:
+    container_name: muse-glimmer-w4a8
+    image: vllm/vllm-openai@sha256:63a160daa7b2c7eac713d2097c6d84d52d4ccf9a935788acdd610a563d39d286
+    ipc: host
+    shm_size: 16g
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:8030:8000"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["0", "1"]
+              capabilities: ["gpu"]
+    environment:
+      # --- host hygiene ---
+      - CUDA_DEVICE_ORDER=PCI_BUS_ID
+      - OMP_NUM_THREADS=1
+      # --- base (launch/serve.sh) ---
+      - NCCL_P2P_DISABLE=1
+      - NCCL_CUMEM_ENABLE=0
+      - VLLM_USE_RUST_FRONTEND=0
+      - TRITON_CACHE_DIR=/root/.cache/triton
+      - HUMMING_CACHE_DIR=/root/.cache/humming
+      - HUMMING_TMP_DIR=/root/.cache/humming-tmp
+      # --- hostar_ce + hostll: host-memory + copy-engine TP2 all-reduce (no P2P/NVLink) ---
+      - VLLM_HOST_ALLREDUCE=1
+      - VLLM_HOST_ALLREDUCE_DIR=/hostar
+      - HOSTAR_BUILD_DIR=/root/.cache/hostar-build
+      - VLLM_CE_ALLREDUCE=1
+      - VLLM_CE_ALLREDUCE_MAX_BYTES=67108864
+      - VLLM_CE_ALLREDUCE_PIECES=10
+      - VLLM_CE_ALLGATHER=1
+      - HOSTAR_LL_MAX_BYTES=16384
+      - HOSTAR_LL_BLOCKS=8
+      - HOSTAR_LL_THREADS=128
+      # --- pov: prefill all-reduce overlap ---
+      - MUSE_PREFILL_OVERLAP=1
+      - MUSE_POV_SPLITS=3
+      - MUSE_POV_ATTN_SPLIT=1
+      - MUSE_POV_MIN_TOKENS=1024
+      - MUSE_POV_CE_CHUNKS=4
+      - MUSE_CE_AR_INT8=${MUSE_CE_AR_INT8:-1}
+      - MUSE_CE_AR_INT8_GS=${MUSE_CE_AR_INT8_GS:-16}
+      # --- gqa_attn + draftopt ---
+      - MUSE_GQA_ATTN=1
+      - MUSE_DRAFT_CTXKV=1
+      - MUSE_DRAFT_FC_TP=1
+      - MUSE_DRAFT_SKIP_PAD=1
+      # --- w4a8 (fixed) ---
+      - MUSE_W4A8_PREFILL=${MUSE_W4A8_PREFILL:-1}
+      - MUSE_W4A8_BACKEND=${MUSE_W4A8_BACKEND:-v8}
+      - MUSE_W4A8_FUSED_GATE_UP=${MUSE_W4A8_FUSED_GATE_UP:-1}
+      - MUSE_W4A8_PRECOMP_CORR=${MUSE_W4A8_PRECOMP_CORR:-1}
+      - MUSE_W4A8_MIN_M=${MUSE_W4A8_MIN_M:-512}
+      - MUSE_W4A8_ZP=${MUSE_W4A8_ZP:-int}
+      - MUSE_W4A8_ROWPAR_SCALE=${MUSE_W4A8_ROWPAR_SCALE:-shard}
+    volumes:
+      # --- cache + converted models ---
+      - ${MODEL_CACHE_DIR:-~/.cache}/muse-glimmer:/root/.cache
+      - ${MODELS_DIR:-~/models}/muse-glimmer-1.5-30b-w4a16-lmh4-emb4:/models/model:ro
+      - ${MODELS_DIR:-~/models}/muse-glimmer-1.5-30b-dflash2-w4a16:/models/muse-dflash2:ro
+      # --- unmodified base overlays from muse-glimmer-1.5-30b-rtx3090 ---
+      - ${BASE_REPO_DIR:-../muse-glimmer-1.5-30b-rtx3090}/patches/hostar_ce/cuda_communicator.py:/usr/local/lib/python3.14/dist-packages/vllm/distributed/device_communicators/cuda_communicator.py:ro
+      - ${BASE_REPO_DIR:-../muse-glimmer-1.5-30b-rtx3090}/patches/hostll/hostar.py:/hostar/hostar.py:ro
+      - ./patches/pov/cear.py:/hostar/cear.py:ro
+      - ${BASE_REPO_DIR:-../muse-glimmer-1.5-30b-rtx3090}/patches/embed4/muse_glimmer.py:/usr/local/lib/python3.14/dist-packages/vllm/model_executor/models/muse_glimmer.py:ro
+      - ${BASE_REPO_DIR:-../muse-glimmer-1.5-30b-rtx3090}/patches/pov/muse_pov_hook.py:/usr/local/lib/python3.14/dist-packages/muse_pov_hook.py:ro
+      - ${BASE_REPO_DIR:-../muse-glimmer-1.5-30b-rtx3090}/patches/pov/muse_pov.pth:/usr/local/lib/python3.14/dist-packages/muse_pov.pth:ro
+      - ${BASE_REPO_DIR:-../muse-glimmer-1.5-30b-rtx3090}/patches/gqa_attn/muse_gqa_attn.py:/usr/local/lib/python3.14/dist-packages/muse_gqa_attn.py:ro
+      - ${BASE_REPO_DIR:-../muse-glimmer-1.5-30b-rtx3090}/patches/gqa_attn/muse_gqa_hook.py:/usr/local/lib/python3.14/dist-packages/muse_gqa_hook.py:ro
+      - ${BASE_REPO_DIR:-../muse-glimmer-1.5-30b-rtx3090}/patches/gqa_attn/muse_gqa.pth:/usr/local/lib/python3.14/dist-packages/muse_gqa.pth:ro
+      - ${BASE_REPO_DIR:-../muse-glimmer-1.5-30b-rtx3090}/patches/draftopt/qwen3_dflash2.py:/usr/local/lib/python3.14/dist-packages/vllm/model_executor/models/qwen3_dflash2.py:ro
+      - ${BASE_REPO_DIR:-../muse-glimmer-1.5-30b-rtx3090}/patches/draftopt/dflash2_speculator.py:/usr/local/lib/python3.14/dist-packages/vllm/v1/worker/gpu/spec_decode/dflash2/speculator.py:ro
+      - ${BASE_REPO_DIR:-../muse-glimmer-1.5-30b-rtx3090}/patches/draftopt/draftopt_hook.py:/usr/local/lib/python3.14/dist-packages/draftopt_hook.py:ro
+      - ${BASE_REPO_DIR:-../muse-glimmer-1.5-30b-rtx3090}/patches/draftopt/draftopt.pth:/usr/local/lib/python3.14/dist-packages/draftopt.pth:ro
+      - ${BASE_REPO_DIR:-../muse-glimmer-1.5-30b-rtx3090}/patches/draftopt/draft_vocab_order.npy:/draftopt/draft_vocab_order.npy:ro
+      - ${BASE_REPO_DIR:-../muse-glimmer-1.5-30b-rtx3090}/patches/draftopt/draft_vocab_order_special.txt:/draftopt/draft_vocab_order_special.txt:ro
+      - ${BASE_REPO_DIR:-../muse-glimmer-1.5-30b-rtx3090}/patches/w4a8/muse_w4a8.py:/usr/local/lib/python3.14/dist-packages/muse_w4a8.py:ro
+      - ${BASE_REPO_DIR:-../muse-glimmer-1.5-30b-rtx3090}/patches/w4a8/humming_config.py:/usr/local/lib/python3.14/dist-packages/humming/config/config.py:ro
+      - ${BASE_REPO_DIR:-../muse-glimmer-1.5-30b-rtx3090}/patches/w4a8/g2s_loader_b.cuh:/usr/local/lib/python3.14/dist-packages/humming/include/humming/memory/g2s_loader/loader_b.cuh:ro
+      - ${BASE_REPO_DIR:-../muse-glimmer-1.5-30b-rtx3090}/patches/w4a8/s2r_loader_b.cuh:/usr/local/lib/python3.14/dist-packages/humming/include/humming/memory/s2r_loader/loader_b.cuh:ro
+      - ${BASE_REPO_DIR:-../muse-glimmer-1.5-30b-rtx3090}/patches/w4a8/wmma.cuh:/usr/local/lib/python3.14/dist-packages/humming/include/humming/mma/wmma.cuh:ro
+      # --- fixed W4A8 + ported ExecuTorch Triton kernels (this dir) ---
+      - ./patches/w4a8/humming.py:/usr/local/lib/python3.14/dist-packages/vllm/model_executor/layers/quantization/humming.py:ro
+      - ./patches/pov/muse_pov.py:/usr/local/lib/python3.14/dist-packages/muse_pov.py:ro
+      - ./et_triton_w4a8.py:/usr/local/lib/python3.14/dist-packages/et_triton_w4a8.py:ro
+    command:
+      - /models/model
+      - --served-model-name
+      - muse-glimmer-1.5-30b
+      - --trust-remote-code
+      - --tensor-parallel-size
+      - "2"
+      - --disable-custom-all-reduce
+      - --max-model-len
+      - "auto"
+      - --gpu-memory-utilization
+      - "0.94"
+      - --max-num-seqs
+      - "3"
+      - --enable-prefix-caching
+      - --enable-prompt-tokens-details
+      - --enable-auto-tool-choice
+      - --tool-call-parser
+      - muse_glimmer
+      - --reasoning-parser
+      - muse_glimmer
+      - --language-model-only
+      - --dtype
+      - float16
+      - --attention-config
+      - '{"backend_per_kind":{"full_attention":"FLASHINFER","sliding_window":"FLASH_ATTN"}}'
+      - --speculative-config
+      - '{"method":"dflash","model":"/models/muse-dflash2","num_speculative_tokens":7}'
+      - --seed
+      - "0"

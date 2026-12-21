@@ -1,0 +1,177 @@
+{
+  "seed": 52267053,
+  "model_limit": 262144,
+  "lengths": {
+    "16000": {
+      "effective_target": 16000,
+      "fractions": [
+        0.1,
+        0.5,
+        0.9
+      ],
+      "cut_chars": 63440,
+      "positions_chars": [
+        6344,
+        31720,
+        57096
+      ],
+      "tokens": 16076,
+      "target": 16000,
+      "error_frac": 0.00475,
+      "codes": {
+        "ALPHA": "scarlet-lynx-5838",
+        "BRAVO": "copper-otter-2537",
+        "CHARLIE": "scarlet-raven-7109"
+      },
+      "runs": [
+        {
+          "prompt_tokens": 16227,
+          "ttft_s": 5.6455759319942445,
+          "wall_s": 6.067906300013419,
+          "decode_tok_s": 327.70520662635846,
+          "finish_reason": "stop",
+          "completion_tokens": 133,
+          "recall": 3,
+          "recall_str": "3/3",
+          "found": [
+            "ALPHA",
+            "BRAVO",
+            "CHARLIE"
+          ],
+          "prefix_hits": 0,
+          "answer": "ALPHA: scarlet-lynx-5838\nBRAVO: copper-otter-2537\nCHARLIE: scarlet-raven-7109",
+          "codes": {
+            "ALPHA": "scarlet-lynx-5838",
+            "BRAVO": "copper-otter-2537",
+            "CHARLIE": "scarlet-raven-7109"
+          }
+        }
+      ],
+      "recall_best": 3,
+      "recall_mean": 3.0
+    },
+    "64000": {
+      "effective_target": 64000,
+      "fractions": [
+        0.1,
+        0.5,
+        0.9
+      ],
+      "cut_chars": 252483,
+      "positions_chars": [
+        25248,
+        126241,
+        227234
+      ],
+      "tokens": 64089,
+      "target": 64000,
+      "error_frac": 0.001390625,
+      "codes": {
+        "ALPHA": "violet-badger-5345",
+        "BRAVO": "cobalt-raven-9861",
+        "CHARLIE": "scarlet-puma-5338"
+      },
+      "runs": [
+        {
+          "prompt_tokens": 64240,
+          "ttft_s": 24.1001257969765,
+          "wall_s": 24.609680385969114,
+          "decode_tok_s": 294.7410556071047,
+          "finish_reason": "stop",
+          "completion_tokens": 151,
+          "recall": 3,
+          "recall_str": "3/3",
+          "found": [
+            "ALPHA",
+            "BRAVO",
+            "CHARLIE"
+          ],
+          "prefix_hits": 0,
+          "answer": "ALPHA: violet-badger-5345\nBRAVO: cobalt-raven-9861\nCHARLIE: scarlet-puma-5338",
+          "codes": {
+            "ALPHA": "violet-badger-5345",
+            "BRAVO": "cobalt-raven-9861",
+            "CHARLIE": "scarlet-puma-5338"
+          }
+        }
+      ],
+      "recall_best": 3,
+      "recall_mean": 3.0
+    }
+  },
+  "meta": {
+    "timestamp": "2026-12-19T23:21:29Z",
+    "base": "http://127.0.0.1:8030",
+    "model": "muse-glimmer-1.5-30b",
+    "python": "3.12.3",
+    "gpus": [
+      {
+        "index": 0,
+        "name": "NVIDIA GeForce RTX 3090",
+        "power_limit": 370.0,
+        "power_draw": 338.17,
+        "clocks_sm": 1965,
+        "clocks_mem": 9501,
+        "memory_total": 24576,
+        "memory_used": 22192,
+        "temperature_gpu": 63,
+        "utilization_gpu": 98
+      },
+      {
+        "index": 1,
+        "name": "NVIDIA GeForce RTX 3090 Ti",
+        "power_limit": 450.0,
+        "power_draw": 313.61,
+        "clocks_sm": 2055,
+        "clocks_mem": 10251,
+        "memory_total": 24564,
+        "memory_used": 22210,
+        "temperature_gpu": 64,
+        "utilization_gpu": 97
+      }
+    ],
+    "host_memory": {
+      "total_mib": 64217,
+      "available_mib": 49995,
+      "used_mib": 14221
+    },
+    "server_models": {
+      "object": "list",
+      "data": [
+        {
+          "id": "muse-glimmer-1.5-30b",
+          "object": "model",
+          "created": 1797722489,
+          "owned_by": "vllm",
+          "root": "/models/model",
+          "parent": null,
+          "max_model_len": 262144,
+          "permission": [
+            {
+              "id": "modelperm-b300b695afe9bae0",
+              "object": "model_permission",
+              "created": 1797722489,
+              "allow_create_engine": false,
+              "allow_sampling": true,
+              "allow_logprobs": true,
+              "allow_search_indices": false,
+              "allow_view": true,
+              "allow_fine_tuning": false,
+              "organization": "*",
+              "group": null,
+              "is_blocking": false
+            }
+          ]
+        }
+      ]
+    },
+    "args": {
+      "lengths_pos": [],
+      "lengths": "16000,64000",
+      "reps": 1,
+      "max_tokens": 1024,
+      "seed": null,
+      "out": "./results/v8_fixed/needle.json"
+    }
+  }
+}

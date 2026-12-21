@@ -1,0 +1,248 @@
+{
+  "ok": true,
+  "runs": [
+    {
+      "scenario": "weather",
+      "thinking": false,
+      "ok": true,
+      "checks": {
+        "one_call_each": true,
+        "name_identical": true,
+        "arguments_identical": true,
+        "arguments_valid_json": true,
+        "nonstream_finish_tool_calls": true,
+        "stream_finish_tool_calls": true,
+        "no_tool_text_in_content": true
+      },
+      "nonstream": {
+        "name": "get_weather",
+        "arguments": {
+          "city": "Tokyo",
+          "unit": "celsius"
+        },
+        "finish_reason": "tool_calls",
+        "content": "",
+        "completion_tokens": 106
+      },
+      "stream": {
+        "name": "get_weather",
+        "arguments": {
+          "city": "Tokyo",
+          "unit": "celsius"
+        },
+        "finish_reason": "tool_calls",
+        "content": "",
+        "completion_tokens": 106,
+        "chunks": 6,
+        "arguments_len": 36
+      },
+      "reasoning_chars": 109,
+      "semantic_args_ok": true,
+      "nonstream_reruns": [],
+      "stream_reruns": [],
+      "a_a_nondeterministic": false,
+      "errors": []
+    },
+    {
+      "scenario": "shell",
+      "thinking": false,
+      "ok": true,
+      "checks": {
+        "one_call_each": true,
+        "name_identical": true,
+        "arguments_identical": true,
+        "arguments_valid_json": true,
+        "nonstream_finish_tool_calls": true,
+        "stream_finish_tool_calls": true,
+        "no_tool_text_in_content": true
+      },
+      "nonstream": {
+        "name": "run_shell",
+        "arguments": {
+          "command": "echo \"Hello, World!\"\necho 'It'\\''s a test'\npwd"
+        },
+        "finish_reason": "tool_calls",
+        "content": "",
+        "completion_tokens": 141
+      },
+      "stream": {
+        "name": "run_shell",
+        "arguments": {
+          "command": "echo \"Hello, World!\"\necho 'It'\\''s a test'\npwd"
+        },
+        "finish_reason": "tool_calls",
+        "content": "",
+        "completion_tokens": 141,
+        "chunks": 9,
+        "arguments_len": 66
+      },
+      "reasoning_chars": 243,
+      "semantic_args_ok": true,
+      "nonstream_reruns": [],
+      "stream_reruns": [],
+      "a_a_nondeterministic": false,
+      "errors": []
+    },
+    {
+      "scenario": "weather",
+      "thinking": true,
+      "ok": true,
+      "checks": {
+        "one_call_each": true,
+        "name_identical": true,
+        "arguments_identical": true,
+        "arguments_valid_json": true,
+        "nonstream_finish_tool_calls": true,
+        "stream_finish_tool_calls": true,
+        "no_tool_text_in_content": true
+      },
+      "nonstream": {
+        "name": "get_weather",
+        "arguments": {
+          "city": "Tokyo",
+          "unit": "celsius"
+        },
+        "finish_reason": "tool_calls",
+        "content": "",
+        "completion_tokens": 104
+      },
+      "stream": {
+        "name": "get_weather",
+        "arguments": {
+          "city": "Tokyo",
+          "unit": "celsius"
+        },
+        "finish_reason": "tool_calls",
+        "content": "",
+        "completion_tokens": 104,
+        "chunks": 5,
+        "arguments_len": 36
+      },
+      "reasoning_chars": 90,
+      "semantic_args_ok": true,
+      "nonstream_reruns": [],
+      "stream_reruns": [],
+      "a_a_nondeterministic": false,
+      "errors": []
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "get_weather",
+        "description": "Get the current weather for a city.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "city": {
+              "type": "string"
+            },
+            "unit": {
+              "type": "string",
+              "enum": [
+                "celsius",
+                "fahrenheit"
+              ]
+            }
+          },
+          "required": [
+            "city",
+            "unit"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "run_shell",
+        "description": "Run a bash command in the workspace and return stdout and stderr.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "command": {
+              "type": "string"
+            },
+            "timeout_s": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "command"
+          ]
+        }
+      }
+    }
+  ],
+  "meta": {
+    "timestamp": "2026-12-20T01:07:28Z",
+    "base": "http://127.0.0.1:8030",
+    "model": "muse-glimmer-1.5-30b",
+    "python": "3.12.3",
+    "gpus": [
+      {
+        "index": 0,
+        "name": "NVIDIA GeForce RTX 3090",
+        "power_limit": 370.0,
+        "power_draw": 347.01,
+        "clocks_sm": 1950,
+        "clocks_mem": 9501,
+        "memory_total": 24576,
+        "memory_used": 22222,
+        "temperature_gpu": 65,
+        "utilization_gpu": 98
+      },
+      {
+        "index": 1,
+        "name": "NVIDIA GeForce RTX 3090 Ti",
+        "power_limit": 450.0,
+        "power_draw": 318.67,
+        "clocks_sm": 2055,
+        "clocks_mem": 10251,
+        "memory_total": 24564,
+        "memory_used": 22240,
+        "temperature_gpu": 69,
+        "utilization_gpu": 97
+      }
+    ],
+    "host_memory": {
+      "total_mib": 64217,
+      "available_mib": 49993,
+      "used_mib": 14224
+    },
+    "server_models": {
+      "object": "list",
+      "data": [
+        {
+          "id": "muse-glimmer-1.5-30b",
+          "object": "model",
+          "created": 1797728848,
+          "owned_by": "vllm",
+          "root": "/models/model",
+          "parent": null,
+          "max_model_len": 262144,
+          "permission": [
+            {
+              "id": "modelperm-a40bcb3d6cca3455",
+              "object": "model_permission",
+              "created": 1797728848,
+              "allow_create_engine": false,
+              "allow_sampling": true,
+              "allow_logprobs": true,
+              "allow_search_indices": false,
+              "allow_view": true,
+              "allow_fine_tuning": false,
+              "organization": "*",
+              "group": null,
+              "is_blocking": false
+            }
+          ]
+        }
+      ]
+    },
+    "args": {
+      "out": "./results/et_cei8_g16/toolcall.json"
+    }
+  }
+}

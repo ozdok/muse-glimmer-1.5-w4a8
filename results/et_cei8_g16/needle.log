@@ -1,0 +1,5 @@
+target=16000 built=16006 err=0.04% limit=262144
+  rep 1: recall=3/3 prompt=16157 ttft=3.320400926982984 total=3.723193313984666 hits=0
+target=64000 built=63731 err=0.42% limit=262144
+  rep 1: recall=3/3 prompt=63882 ttft=14.864934767014347 total=15.295372865046374 hits=0
+wrote ./results/et_cei8_g16/needle.json
